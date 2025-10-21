@@ -17,7 +17,7 @@ import 'package:flame/experimental.dart';
 
 import 'components/player.dart';
 import 'components/flower.dart';
-import '../../managers/segment_manager.dart';
+import '/managers/segment_manager.dart';
 
 
 class GardenGame extends FlameGame with HasKeyboardHandlerComponents {

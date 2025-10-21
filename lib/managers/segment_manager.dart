@@ -20,7 +20,7 @@ import 'package:flame/extensions.dart';
 import 'package:flame/input.dart';
 import 'package:flame/parallax.dart';
 
-import '../tabs/garden_game/garden.dart';
+import '/tabs/garden_game/garden.dart';
 
 
 class Block{

@@ -15,8 +15,8 @@ import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 
 import 'components/player.dart';
-import '../garden_game/garden.dart';
-import '../../managers/segment_manager.dart';
+import 'garden.dart';
+import '/managers/segment_manager.dart';
 import 'components/grass.dart';
 import 'components/flowerBlock.dart';
 
