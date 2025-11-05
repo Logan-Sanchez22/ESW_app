@@ -1,6 +1,6 @@
 import 'dart:math';
 import 'package:esw_test/tabs/garden_game/components/grass.dart';
-import 'package:esw_test/tabs/garden_game/garden_world.dart';
+import 'package:esw_test/tabs/garden_game/gardenWorld.dart';
 import 'package:flame/events.dart';
 import 'package:flame/parallax.dart';
 import 'package:flutter/foundation.dart';
@@ -14,6 +14,7 @@ import 'package:flame/components.dart';
 import 'package:flutter/animation.dart';
 import 'package:flame/input.dart';
 import 'package:flame/experimental.dart';
+import 'components/gardenBackground.dart';
 
 import 'components/player.dart';
 import 'components/flower.dart';
@@ -34,42 +35,35 @@ class GardenGame extends FlameGame with HasKeyboardHandlerComponents {
   GardenWorld get garden => world as GardenWorld;
 
   @override
-  Future<void> onLoad() async {
-  
-  /*
-    final parallax = await loadParallaxComponent(
-      [
-        ParallaxImageData('Grass.png'),
-        ParallaxImageData('Grass.png'),
-        ParallaxImageData('Grass.png')
-      ],
-      baseVelocity: Vector2(0, -5),
-      repeat: ImageRepeat.repeat,
-      velocityMultiplierDelta: Vector2(0,5),
-    );
+Future<void> onLoad() async {
+  await super.onLoad();
 
-    add(parallax);
-  */
+  add(TiledGrassBackground());
 
-    player = Player();
+  player = Player();
+  add(player);
 
-    add(player);
+  add(garden);
+  garden.initializeGame();
 
-    add(garden);
-    garden.initializeGame();
+  add(
+  SpawnComponent(
+    factory: (_) => Flower.random(random: _random, canSpawnTall: true),
+    period: 2,
+    area: Rectangle.fromLTWH(
+      0,                       // start from left edge
+      0,                       // start from top edge
+      size.x,                  // full screen width
+      size.y,                  // full screen height
+    ),
+    random: _random,
+  ),
+);
 
-    add(
-      SpawnComponent(
-        factory: (_) =>
-          Flower.random(random: _random, canSpawnTall: true),
-          period: 2,
-          area: Rectangle.fromLTWH(100,100, size.x, -Flower.flowerSize),
-          random: _random,
-      ),
-    );
 
-    camera.viewfinder.anchor = Anchor.center;
-  }
+camera.follow(player);
+camera.viewfinder.anchor = Anchor.center;
+}
 
 
 }
