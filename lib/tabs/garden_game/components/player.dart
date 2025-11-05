@@ -30,7 +30,9 @@ class Player extends SpriteAnimationComponent with KeyboardHandler, HasGameRefer
   late SpriteAnimation walk; 
   
   Player({super.position}) :
-    super(size: Vector2(100, 150), anchor: Anchor.center);
+    super(size: Vector2(100, 150), anchor: Anchor.center) {
+      priority = 1; // this puts the player sprite in front of the background
+    }
 
   @override
   Future<void> onLoad() async {

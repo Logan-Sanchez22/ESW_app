@@ -27,17 +27,17 @@ class Flower extends SpriteAnimationComponent with HasGameReference <GardenGame>
   Flower.red({super.position}) :
       _srcSize = Vector2(225,343),
       flowerType = FlowerType.red,
-      super(size: Vector2.all(flowerSize), anchor: Anchor.center);
+      super(size: Vector2.all(flowerSize), anchor: Anchor.center); 
 
   Flower.blue({super.position}) :
       _srcSize = Vector2(258,400),
       flowerType = FlowerType.blue,
-      super(size: Vector2.all(flowerSize), anchor: Anchor.center);
+      super(size: Vector2.all(flowerSize), anchor: Anchor.center); 
 
     Flower.purple({super.position}) :
       _srcSize = Vector2(275,411),
       flowerType = FlowerType.purple,
-      super(size: Vector2.all(flowerSize), anchor: Anchor.center);
+      super(size: Vector2.all(flowerSize), anchor: Anchor.center); 
 
   static const flowerSize = 50.0;
 

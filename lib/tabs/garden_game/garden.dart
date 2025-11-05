@@ -1,6 +1,6 @@
 import 'dart:math';
 import 'package:esw_test/tabs/garden_game/components/grass.dart';
-import 'package:esw_test/tabs/garden_game/garden_world.dart';
+import 'package:esw_test/tabs/garden_game/gardenWorld.dart';
 import 'package:flame/events.dart';
 import 'package:flame/parallax.dart';
 import 'package:flutter/foundation.dart';
@@ -53,12 +53,14 @@ class GardenGame extends FlameGame with HasKeyboardHandlerComponents {
 
     player = Player();
 
-    add(player);
+    garden.add(player);  // this line was changed for new camera system
+
+    camera.follow(player); // this line was added for new camera system
 
     add(garden);
     garden.initializeGame();
 
-    add(
+    garden.add(  // changed from add to garden.add
       SpawnComponent(
         factory: (_) =>
           Flower.random(random: _random, canSpawnTall: true),
