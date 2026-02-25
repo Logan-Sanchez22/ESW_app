@@ -1,36 +1,114 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Gryph Gardens (Web) — Dev Setup
 
-## Getting Started
+Local development setup for the Gryph Gardens web app.
 
-First, run the development server:
+## Tech Stack
+
+- Next.js (App Router) + TypeScript
+- TailwindCSS
+- MySQL 8 (Docker)
+- Prisma ORM v7 (with `prisma.config.ts`)
+- Prisma Studio (DB visualizer)
+
+---
+
+## Prerequisites
+
+Install:
+
+- Node.js (18+ recommended, 20+ OK)
+- Docker Desktop
+
+Verify:
+
+```bash
+node -v
+docker --version
+docker compose version
+```
+
+## Project Structure (important)
+
+This repo contains the Next.js app inside web/.
+
+Key paths:
+
+- `src/app` — pages + API routes
+
+- `src/lib/prisma.ts` — Prisma client singleton (adapter config)
+
+- `prisma/schema.prisma` — schema (no url in Prisma v7)
+
+- `prisma.config.ts` — Prisma v7 config (datasource URL lives here)
+
+- `docker-compose.yml` — MySQL service
+
+## 1) Install dependencies
+
+From the `web/` directory:
+
+```bash
+npm install
+```
+
+## 2) Start the database (MySQL via Docker)
+
+From the `web/` directory:
+
+```bash
+docker compose up -d
+```
+
+Check it’s running:
+
+```bash
+docker ps
+```
+
+## 3) Configure environment variables
+
+Create or update `web/.env`:
+
+
+```bash
+DATABASE_URL="mysql://app:app@localhost:3306/gryph_gardens"
+```
+
+## 4) Prisma setup (Migrate + Generate)
+### Run migrations
+```bash
+npx prisma migrate dev
+```
+
+### Generate Prisma Client
+
+Usually migrate dev generates automatically, but you can run:
+```bash
+npx prisma generate
+```
+
+## 5) Seed default roles (Admin + Player)
+
+If you have a seed file (recommended: `prisma/seed.ts`), run:
+```bash
+npx prisma db seed
+```
+
+Expected seeded Role rows:
+- Admin
+- Player
+
+## 6) Run the dev server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open:
+- http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Prisma Studio (DB visualizer)
+```bash
+npx prisma studio
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
