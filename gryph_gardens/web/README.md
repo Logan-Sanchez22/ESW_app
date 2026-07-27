@@ -1,6 +1,12 @@
-# Gryph Gardens (Web) — Dev Setup
+# Gryph Gardens (Backend) — Dev Setup
 
-Local development setup for the Gryph Gardens web app.
+> **Architecture note:** Gryph Gardens is now a two-part project:
+> - **This `web/` folder** — Next.js app used as an **API-only backend** (auth, users, tasks, points, garden state). No user-facing pages here anymore.
+> - **`mobile/`** — the actual Expo (React Native) app users install on their phone. This is where the pixel garden UI lives. See `mobile/README.md` for its setup.
+>
+> Run both at once during development: this backend on `localhost:3000`, and the Expo app pointed at it.
+
+Local development setup for the Gryph Gardens backend.
 
 ## Tech Stack
 
@@ -73,6 +79,18 @@ Create or update `web/.env`:
 ```bash
 DATABASE_URL="mysql://app:app@localhost:3306/gryph_gardens"
 ```
+
+> **Note on shadow database permissions:** `docker-compose.yml` mounts `db-init/init.sql`,
+> which grants the `app` MySQL user global privileges so Prisma Migrate can create/drop
+> its temporary shadow database. This only runs automatically on a **fresh** database
+> volume (first-ever `docker compose up`). If you already have an existing `gryph_gardens_mysql`
+> volume from before this change and hit `Error: P3014` / `P1010` on `prisma migrate dev`,
+> either:
+> - Wipe and reinit: `docker compose down -v && docker compose up -d` (destroys local dev data), or
+> - Apply the grant manually once:
+>   ```bash
+>   docker exec -it gryph_gardens_mysql mysql -uroot -proot -e "GRANT ALL PRIVILEGES ON *.* TO 'app'@'%'; FLUSH PRIVILEGES;"
+>   ```
 
 ## 4) Prisma setup (Migrate + Generate)
 ### Run migrations
