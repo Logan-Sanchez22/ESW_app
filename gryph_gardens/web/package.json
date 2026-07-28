@@ -11,7 +11,9 @@
   "dependencies": {
     "@prisma/adapter-mariadb": "^7.4.1",
     "@prisma/client": "^7.4.1",
+    "@types/jsonwebtoken": "^9.0.10",
     "bcrypt": "^6.0.0",
+    "jsonwebtoken": "^9.0.3",
     "mariadb": "^3.5.1",
     "next": "16.1.6",
     "prisma": "^7.4.1",
@@ -29,5 +31,12 @@
     "tailwindcss": "^4",
     "ts-node": "^10.9.2",
     "typescript": "^5"
+  },
+  "allowScripts": {
+    "@prisma/engines@7.4.1": true,
+    "bcrypt@6.0.0": true,
+    "prisma@7.4.1": true,
+    "sharp@0.34.5": true,
+    "unrs-resolver@1.11.1": true
   }
 }

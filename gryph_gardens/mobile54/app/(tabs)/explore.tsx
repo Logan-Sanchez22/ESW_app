@@ -1,112 +1,138 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useRef, useState } from 'react';
+import { Animated, PanResponder, StyleSheet, Text, View } from 'react-native';
 
-import { Collapsible } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
+import { GRID_SIZE, useGardenStore } from '@/context/garden-store';
 
-export default function TabTwoScreen() {
+type Flower = { id: string; emoji: string; cost: number };
+const FLOWERS: Flower[] = [
+  { id: 'rose', emoji: '🌹', cost: 15 },
+  { id: 'sunflower', emoji: '🌻', cost: 30 },
+];
+
+export default function GardenScreen() {
+  const { points, gardenTiles, plantFlower } = useGardenStore();
+  const gridRef = useRef<View>(null);
+  const gridLayout = useRef({ x: 0, y: 0, width: 0, height: 0 });
+  const [cellSize, setCellSize] = useState(0);
+
+  const measureGrid = () => {
+    gridRef.current?.measureInWindow((x, y, width, height) => {
+      gridLayout.current = { x, y, width, height };
+      setCellSize(width / GRID_SIZE);
+    });
+  };
+
+  const handleDrop = (flower: Flower, absoluteX: number, absoluteY: number) => {
+    const { x, y, width, height } = gridLayout.current;
+    if (!width || absoluteX < x || absoluteX > x + width || absoluteY < y || absoluteY > y + height) {
+      return;
+    }
+    const col = Math.floor((absoluteX - x) / cellSize);
+    const row = Math.floor((absoluteY - y) / cellSize);
+    const index = row * GRID_SIZE + col;
+    plantFlower(index, flower.emoji, flower.cost);
+  };
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
-        </ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
-        />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+    <View style={styles.container}>
+      <Text style={styles.points}>{points} pts</Text>
+
+      <View ref={gridRef} onLayout={measureGrid} style={styles.grid}>
+        {gardenTiles.map((tile, i) => (
+          <View key={i} style={styles.tile}>
+            {tile && <Text style={styles.tileEmoji}>{tile}</Text>}
+          </View>
+        ))}
+      </View>
+
+      <View style={styles.shop}>
+        {FLOWERS.map((flower) => (
+          <DraggableFlower
+            key={flower.id}
+            flower={flower}
+            onDrop={handleDrop}
+            disabled={points < flower.cost}
+          />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function DraggableFlower({
+  flower,
+  onDrop,
+  disabled,
+}: {
+  flower: Flower;
+  onDrop: (f: Flower, x: number, y: number) => void;
+  disabled: boolean;
+}) {
+  const pan = useRef(new Animated.ValueXY()).current;
+  const disabledRef = useRef(disabled);
+  const onDropRef = useRef(onDrop);
+  disabledRef.current = disabled;
+  onDropRef.current = onDrop;
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => !disabledRef.current,
+      onMoveShouldSetPanResponder: () => !disabledRef.current,
+      onPanResponderMove: Animated.event([null, { dx: pan.x, dy: pan.y }], { useNativeDriver: false }),
+      onPanResponderRelease: (_e, gesture) => {
+        onDropRef.current(flower, gesture.moveX, gesture.moveY);
+        Animated.spring(pan, { toValue: { x: 0, y: 0 }, useNativeDriver: false }).start();
+      },
+    })
+  ).current;
+
+  return (
+    <Animated.View
+      {...panResponder.panHandlers}
+      style={[
+        styles.flowerCard,
+        disabled && styles.flowerCardDisabled,
+        { transform: pan.getTranslateTransform() },
+      ]}>
+      <Text style={styles.flowerEmoji}>{flower.emoji}</Text>
+      <Text style={styles.flowerCost}>{flower.cost} pts</Text>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
-  },
-  titleContainer: {
+  container: { flex: 1, backgroundColor: '#0b1f14', paddingTop: 60 },
+  points: { fontSize: 18, fontWeight: '600', color: '#ffd54f', textAlign: 'center', marginBottom: 8 },
+  grid: {
+    flex: 7,
     flexDirection: 'row',
-    gap: 8,
+    flexWrap: 'wrap',
+    marginHorizontal: 12,
+    backgroundColor: '#1b3a26',
+    borderRadius: 8,
   },
+  tile: {
+    width: `${100 / GRID_SIZE}%`,
+    height: `${100 / GRID_SIZE}%`,
+    borderWidth: 0.5,
+    borderColor: '#264d33',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tileEmoji: { fontSize: 14 },
+  shop: {
+    flex: 3,
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
+    alignItems: 'center',
+    backgroundColor: '#16301f',
+    marginHorizontal: 12,
+    marginTop: 8,
+    marginBottom: 20,
+    borderRadius: 8,
+  },
+  flowerCard: { alignItems: 'center', padding: 12, backgroundColor: '#234d31', borderRadius: 10 },
+  flowerCardDisabled: { opacity: 0.4 },
+  flowerEmoji: { fontSize: 36 },
+  flowerCost: { color: '#ffd54f', fontWeight: '600', marginTop: 4 },
 });
