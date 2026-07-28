@@ -37,14 +37,24 @@ export function GardenProvider({ children }: { children: ReactNode }) {
 
   const hydratedForUserId = useRef<number | 'guest' | null>(null);
 
+  // Load this user's saved progress once, whenever a different user/guest session starts.
   useEffect(() => {
-    if (!user || hydratedForUserId.current === user.id) return;
+    if (!user) {
+      // Signed out — reset so a future sign-in (even the same account) re-hydrates fresh.
+      hydratedForUserId.current = null;
+      setPoints(0);
+      setCompleted({});
+      setGardenTiles(Array(GRID_SIZE * GRID_SIZE).fill(null));
+      return;
+    }
+    if (hydratedForUserId.current === user.id) return;
     setPoints(user.points);
     setCompleted(user.completedTasks);
     setGardenTiles(user.gardenTiles.length ? user.gardenTiles : Array(GRID_SIZE * GRID_SIZE).fill(null));
     hydratedForUserId.current = user.id;
   }, [user]);
 
+  // Persist to the backend on every change — guests are local-only and never saved.
   useEffect(() => {
     if (isGuest || !token || hydratedForUserId.current === null) return;
     api.saveGarden(token, { points, gardenTiles, completedTasks: completed }).catch((err) => {

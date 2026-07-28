@@ -35,9 +35,9 @@ export default function HomeScreen() {
   }
 
   // Already have a restored session (or just signed in/up/guest'd) — skip straight to the app.
-  if (user) {
-    return <Redirect href="/(tabs)" />;
-  }
+    if (user) {
+        return <Redirect href="/(tabs)/home" />;
+    }
 
   const handleSubmit = async () => {
     setError(null);
