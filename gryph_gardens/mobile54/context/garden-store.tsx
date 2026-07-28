@@ -13,7 +13,7 @@ const INITIAL_TASKS: Task[] = [
   { id: '5', label: 'Recycle correctly for a week', points: 25, frequency: 'Weekly' },
 ];
 
-export const GRID_SIZE = 9;
+export const GRID_SIZE = 14;
 
 type Store = {
   points: number;
